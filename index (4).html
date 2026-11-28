@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@tizimli.biznes — Sotuv Bo‘limi Ekspress Auditi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #05110f;
+      --bg-card: #0b1f1b;
+      --bg-elevated: #102a25;
+      --accent: #a3e635;
+      --accent-soft: rgba(163, 230, 53, 0.14);
+      --border-subtle: rgba(163, 230, 53, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #0e332b 0%, #05110f 55%, #030a09 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(11, 31, 27, 0.86);
+      border: 1px solid rgba(163, 230, 53, 0.18);
+      backdrop-filter: blur(12px);
+    }
+    .option-btn {
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover {
+      border-color: rgba(163, 230, 53, 0.65);
+      background: rgba(163, 230, 53, 0.08);
+      transform: translateY(-1px);
+    }
+    .option-btn.selected {
+      border-color: #a3e635;
+      background: rgba(163, 230, 53, 0.16);
+      box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.35);
+    }
+    .lime-glow {
+      box-shadow: 0 0 28px rgba(163, 230, 53, 0.22);
+    }
+    .tab-btn.active {
+      background: #a3e635;
+      color: #05110f;
+      font-weight: 700;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-lime-400 selection:text-slate-950">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-lime-400/15 bg-[#05110f]/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div id="brand-logo" class="flex items-center gap-2.5 min-w-0 cursor-pointer select-none" title="Admin panel uchun 3 marta bosing">
+        <div class="w-9 h-9 rounded-xl bg-lime-400 text-[#05110f] flex items-center justify-center font-extrabold text-sm shrink-0">
+          TB
+        </div>
+        <div class="truncate">
+          <div class="text-sm font-bold tracking-tight text-white truncate">@tizimli.biznes</div>
+          <div class="text-[11px] text-lime-300/80 truncate">Sotuv bo‘limi ekspress auditi</div>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="hidden flex items-center gap-1 bg-[#0b1f1b] p-1 rounded-xl border border-lime-400/15 shrink-0" aria-label="Asosiy bo‘limlar">
+        <button id="nav-audit" type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-300 transition">
+          Audit
+        </button>
+        <button id="nav-admin" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-300 transition flex items-center gap-1.5">
+          <span>Admin</span>
+          <span id="admin-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-lime-400/20 text-lime-300 font-bold">0</span>
+        </button>
+        <button id="nav-setup" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm text-slate-300 transition">
+          Ulash
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Active Tracked Ref Banner (shown when testing or visiting via ?ref=...) -->
+  <div id="ref-banner" class="hidden bg-lime-400/10 border-b border-lime-400/25">
+    <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-2 text-xs text-lime-200">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+        <span>Shaxsiy kuzatuv havolasi faol: <strong id="ref-banner-name" class="text-white"></strong></span>
+      </div>
+      <button id="ref-banner-clear" type="button" class="text-lime-300 hover:underline font-medium">Tozalash</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: CLIENT SELF-AUDIT ==================== -->
+    <section id="view-audit" class="animate-in">
+
+      <!-- STAGE A: Welcome & Lead Capture -->
+      <div id="audit-intro" class="max-w-2xl mx-auto">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/15 border border-lime-400/30 text-lime-300 text-xs font-semibold mb-4">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>3 daqiqalik bepul diagnostika</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            Sotuv bo‘limingiz <span class="text-lime-400">100 balldan</span> necha ballga ishlayapti?
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+            10 ta aniq savolga javob bering — tizim sotuvdagi eng zaif 3 ta nuqtangizni, pul yo‘qotilayotgan joylarni va birinchi qadamlarni darhol hisoblab beradi.
+          </p>
+
+          <div class="grid grid-cols-3 gap-2.5 my-6">
+            <div class="rounded-2xl bg-[#071714] border border-white/10 p-3 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-lime-400">10 ta</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Aniq savol</div>
+            </div>
+            <div class="rounded-2xl bg-[#071714] border border-white/10 p-3 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-lime-400">4 ta</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Asosiy yo‘nalish</div>
+            </div>
+            <div class="rounded-2xl bg-[#071714] border border-white/10 p-3 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-lime-400">Darhol</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Tahlil va reja</div>
+            </div>
+          </div>
+
+          <form id="lead-start-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="lead-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Ismingiz *</label>
+                <input id="lead-name" type="text" required placeholder="Masalan: Jasur"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#061412] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+              </div>
+              <div>
+                <label for="lead-contact" class="block text-xs font-semibold text-slate-300 mb-1.5">Telegram @username yoki telefon *</label>
+                <input id="lead-contact" type="text" required placeholder="@jasur_biznes yoki +998 90 ..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#061412] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="lead-niche" class="block text-xs font-semibold text-slate-300 mb-1.5">Biznes sohasi *</label>
+                <select id="lead-niche" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#061412] border border-white/15 text-white text-sm focus:outline-none focus:border-lime-400">
+                  <option value="Savdo va do‘kon">Savdo va do‘kon</option>
+                  <option value="Xizmat ko‘rsatish">Xizmat ko‘rsatish</option>
+                  <option value="O‘quv markaz / Ta’lim">O‘quv markaz / Ta’lim</option>
+                  <option value="Ishlab chiqarish / Ulgurji">Ishlab chiqarish / Ulgurji</option>
+                  <option value="Klinika / Tibbiyot">Klinika / Tibbiyot</option>
+                  <option value="Qurilish / Mebel">Qurilish / Mebel</option>
+                  <option value="Boshqa soha">Boshqa soha</option>
+                </select>
+              </div>
+              <div>
+                <label for="lead-team" class="block text-xs font-semibold text-slate-300 mb-1.5">Sotuvchilar soni</label>
+                <select id="lead-team"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#061412] border border-white/15 text-white text-sm focus:outline-none focus:border-lime-400">
+                  <option value="O‘zim sotaman">O‘zim sotaman</option>
+                  <option value="1–3 nafar">1–3 nafar</option>
+                  <option value="4–10 nafar">4–10 nafar</option>
+                  <option value="10+ nafar">10+ nafar</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3.5 px-5 rounded-xl bg-lime-400 hover:bg-lime-300 text-[#05110f] font-extrabold text-sm sm:text-base transition lime-glow flex items-center justify-center gap-2">
+              <span>Auditni boshlash</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- STAGE B: Question Wizard -->
+      <div id="audit-quiz" class="hidden max-w-2xl mx-auto">
+        <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="quiz-pillar" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 text-xs font-semibold"></span>
+            <span id="quiz-counter" class="text-xs font-bold text-slate-300">1 / 10</span>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-6">
+            <div id="quiz-progress" class="h-full bg-lime-400 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <h2 id="quiz-question" class="text-lg sm:text-2xl font-bold text-white leading-snug mb-5"></h2>
+
+          <div id="quiz-options" class="space-y-3"></div>
+
+          <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+            <button id="quiz-prev" type="button"
+              class="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 hover:text-white hover:border-white/30 text-sm font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Orqaga</span>
+            </button>
+            <button id="quiz-next" type="button" disabled
+              class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 disabled:opacity-40 disabled:cursor-not-allowed text-[#05110f] text-sm font-extrabold transition flex items-center gap-1.5">
+              <span id="quiz-next-label">Keyingisi</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE C: Instant Results -->
+      <div id="audit-result" class="hidden max-w-3xl mx-auto space-y-5">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+            <div>
+              <div id="res-tier-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2"></div>
+              <h2 id="res-headline" class="text-2xl sm:text-3xl font-extrabold text-white"></h2>
+              <p id="res-sub" class="text-sm text-slate-300 mt-1"></p>
+            </div>
+            <div class="shrink-0 flex items-center gap-3 bg-[#061412] border border-lime-400/25 rounded-2xl px-5 py-4">
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Umumiy ball</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-lime-400"><span id="res-score">0</span><span class="text-base text-slate-400 font-semibold">/100</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center py-6">
+            <div>
+              <h3 class="text-sm font-bold text-slate-200 mb-3">4 ta yo‘nalish bo‘yicha ko‘rsatkich</h3>
+              <div class="relative h-64 sm:h-72 w-full">
+                <canvas id="result-radar-chart"></canvas>
+              </div>
+            </div>
+            <div id="res-pillars-list" class="space-y-3"></div>
+          </div>
+
+          <div class="pt-5 border-t border-white/10">
+            <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+              <span>Eng ko‘p pul yo‘qotilayotgan 3 ta nuqta</span>
+            </h3>
+            <div id="res-weak-list" class="space-y-3"></div>
+          </div>
+
+          <div class="mt-6 p-5 rounded-2xl bg-gradient-to-r from-lime-400/15 to-emerald-500/10 border border-lime-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-sm font-extrabold text-white">15 daqiqalik shaxsiy tahlil olishni xohlaysizmi?</div>
+              <div class="text-xs text-slate-300 mt-1">Natijangiz avtomatik saqlandi. Nusxalab Direct’ga yuboring — biznesingizga mos aniq yechim beramiz.</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="res-copy-btn" type="button"
+                class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-[#05110f] text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Natijani nusxalash</span>
+              </button>
+              <button id="res-restart-btn" type="button"
+                class="px-4 py-2.5 rounded-xl border border-white/20 hover:border-white/40 text-white text-xs sm:text-sm font-semibold transition">
+                Qayta topshirish
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: ADMIN TRACKING PANEL ==================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-in">
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Jami lidlar</div>
+          <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Havola + mustaqil kirganlar</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Auditni yakunladi</div>
+          <div id="kpi-completed" class="text-2xl sm:text-3xl font-extrabold text-lime-400 mt-1">0</div>
+          <div id="kpi-conv" class="text-[11px] text-lime-300/80 mt-1">Konversiya: 0%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">Kirdi, tugatmadi</div>
+          <div id="kpi-dropped" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Qayta yozish kerak</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400 font-medium">O‘rtacha ball</div>
+          <div id="kpi-avg" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">100 ballik tizimda</div>
+        </div>
+      </div>
+
+      <!-- Personal Tracking Link Generator -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">«Audit» deb yozgan lidga shaxsiy havola yaratish</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Har bir lidga alohida tegli havola bering — shunda kim bosib kirgani va kim hali kirmagani aniq ko‘rinadi.</p>
+          </div>
+        </div>
+
+        <form id="create-link-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="new-lead-label" type="text" required placeholder="Instagram @username yoki ism (masalan: @alisher_mebel)"
+            class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#061412] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-[#05110f] font-extrabold text-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="link-2" class="w-4 h-4"></i>
+            <span>Havola yaratish</span>
+          </button>
+        </form>
+
+        <div id="generated-link-box" class="hidden mt-4 p-4 rounded-2xl bg-[#061412] border border-lime-400/30 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-xs text-lime-300 font-semibold">Tayyor kuzatuv havolasi (<span id="gen-lead-name"></span>):</div>
+            <div class="flex items-center gap-2">
+              <button id="copy-dm-btn" type="button" class="px-3 py-1.5 rounded-lg bg-lime-400 text-[#05110f] text-xs font-bold hover:bg-lime-300 transition">
+                DM matnini nusxalash
+              </button>
+              <button id="simulate-open-btn" type="button" class="px-3 py-1.5 rounded-lg border border-lime-400/40 text-lime-300 text-xs font-semibold hover:bg-lime-400/10 transition">
+                Mijozdek kirib sinash
+              </button>
+            </div>
+          </div>
+          <div id="gen-link-url" class="text-xs font-mono text-slate-300 break-all bg-black/30 p-2.5 rounded-lg border border-white/10"></div>
+        </div>
+      </div>
+
+      <!-- Leads Tracking Table -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-1.5" id="status-filters">
+            <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-lime-400 text-[#05110f]">Barchasi</button>
+            <button data-filter="completed" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Yakunladi</button>
+            <button data-filter="opened" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Kirdi (tugatmagan)</button>
+            <button data-filter="sent" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10">Hali kirmadi</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="export-csv-btn" type="button" class="px-3 py-1.5 rounded-lg border border-white/15 text-xs font-semibold text-slate-200 hover:border-lime-400/50 transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>CSV yuklash</span>
+            </button>
+            <button id="clear-demo-btn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/10 transition">
+              Namunalarni o‘chirish
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 pr-3">Mijoz / Teg</th>
+                <th class="py-3 px-3">Holat</th>
+                <th class="py-3 px-3">Soha</th>
+                <th class="py-3 px-3">Ball</th>
+                <th class="py-3 px-3">Vaqt</th>
+                <th class="py-3 pl-3 text-right">Amal</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="leads-empty" class="hidden py-10 text-center text-sm text-slate-400">
+          Hozircha bu filtr bo‘yicha lidlar yo‘q. Yuqoridan shaxsiy havola yarating yoki «Audit» bo‘limida sinab ko‘ring.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 3: LIVE DEPLOY & TELEGRAM/SHEETS SETUP ==================== -->
+    <section id="view-setup" class="hidden max-w-3xl mx-auto space-y-5 animate-in">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div>
+          <span class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 text-xs font-semibold">Jonli kuzatuv (Real-time)</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Saytni internetga chiqarish va Telegram’ga ulash</h2>
+          <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">
+            Hozirgi ko‘rinishda ma’lumotlar brauzer xotirasida saqlanadi. Mijozlar o‘z telefonidan kirganda har bir kirish va audit natijasi sizga darhol kelishi uchun quyidagi 2 ta sozlamadan birini kiriting va faylni bepul xostingga joylang.
+          </p>
+        </div>
+
+        <form id="webhook-form" class="space-y-4 p-4 sm:p-5 rounded-2xl bg-[#061412] border border-white/10">
+          <div>
+            <label for="cfg-base-url" class="block text-xs font-semibold text-slate-300 mb-1.5">Saytingizning jonli manzili (GitHub Pages / Netlify)</label>
+            <input id="cfg-base-url" type="url" placeholder="https://sizning-nomingiz.github.io/audit/"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1f1b] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+            <p class="text-[11px] text-slate-400 mt-1">Admin bo‘limida yaratiladigan shaxsiy havolalar shu manzil asosida tuziladi.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="cfg-tg-token" class="block text-xs font-semibold text-slate-300 mb-1.5">Telegram Bot Token (ixtiyoriy)</label>
+              <input id="cfg-tg-token" type="text" placeholder="123456:ABC-DEF..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1f1b] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+            </div>
+            <div>
+              <label for="cfg-tg-chat" class="block text-xs font-semibold text-slate-300 mb-1.5">Sizning Telegram Chat ID</label>
+              <input id="cfg-tg-chat" type="text" placeholder="Masalan: 987654321"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1f1b] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cfg-webhook-url" class="block text-xs font-semibold text-slate-300 mb-1.5">Yoki Google Sheets (Apps Script) Webhook URL</label>
+            <input id="cfg-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b1f1b] border border-white/15 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-lime-400" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-[#05110f] text-sm font-extrabold transition">
+              Sozlamalarni saqlash
+            </button>
+            <span id="cfg-status" class="text-xs text-lime-300"></span>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-[#071714] border border-white/10">
+            <div class="text-xs font-extrabold text-lime-400 mb-1">1-qadam: Bepul joylash</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Ushbu HTML faylni <strong>GitHub Pages</strong> (o‘zingizdagi repoga <code>index.html</code> qilib) yoki <strong>Netlify Drop</strong>’ga yuklang — 1 daqiqada <code>https://</code> havola tayyor bo‘ladi.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#071714] border border-white/10">
+            <div class="text-xs font-extrabold text-lime-400 mb-1">2-qadam: Telegram bot</div>
+            <p class="text-xs text-slate-300 leading-relaxed"><code>@BotFather</code>’dan bot token oling va <code>@userinfobot</code>’dan Chat ID’ingizni olib fayl ichidagi <code>LIVE_CONFIG</code> qismiga yozing.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#071714] border border-white/10">
+            <div class="text-xs font-extrabold text-lime-400 mb-1">3-qadam: Kim kirdi?</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Lidga <code>?ref=@username</code> qo‘shilgan havola berasiz. U linkni bosishi bilan Telegram’ingizga <strong>«Kirdi»</strong>, tugatganda esa <strong>«Yakunladi + 10 javob»</strong> xabari keladi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lead Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <h3 id="modal-title" class="text-lg font-extrabold text-white"></h3>
+          <div id="modal-meta" class="text-xs text-slate-400 mt-1"></div>
+        </div>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="py-4 space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-lime-400 text-[#05110f] text-xs sm:text-sm font-bold shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // JONLI JOYLASH UCHUN SOZLAMALAR (GitHub Pages / Netlify'ga yuklashdan oldin
+    // o'zingizning Telegram Bot Token va Chat ID'ingizni shu yerga yozishingiz mumkin)
+    // =========================================================================
+    const LIVE_CONFIG = {
+      baseUrl: 'https://saidaxrorismatullayev571-gif.github.io/sotuv-auditi/',
+      telegramToken: '8793586593:AAHn4tG0u0NCisiyD0rF0Q-CxwkTEGAfz0M',
+      telegramChatId: '1318046590',
+      webhookUrl: ''
+    };
+
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        pillar: 'Lidlar va Voronka',
+        text: 'Mijoz Instagram, Telegram yoki qo‘ng‘iroq orqali murojaat qilganda sotuvchi necha daqiqada javob beradi?',
+        tip: '5 daqiqadan kechikkan har bir murojaatda sotuv ehtimoli keskin tushadi. Javob berish reglamentini (SLA: 5 daqiqa) joriy qiling.',
+        options: [
+          { label: '5 daqiqa ichida tezkor javob beriladi', score: 10 },
+          { label: '15–60 daqiqa ichida javob beriladi', score: 6 },
+          { label: '2–3 soat yoki ertasi kuni javob beriladi', score: 2 },
+          { label: 'Javob vaqti umuman nazorat qilinmaydi', score: 0 }
+        ]
+      },
+      {
+        id: 'q2',
+        pillar: 'Lidlar va Voronka',
+        text: 'Barcha kanallardan keladigan murojaatlar (lidlar) bitta tizimda hisobga olinadimi?',
+        tip: 'Murojaatlar sotuvchilarning shaxsiy chatida qolib ketsa, reklama byudjetining katta qismi yo‘qoladi. Barcha kanallarni bitta CRM’ga ulang.',
+        options: [
+          { label: 'Ha, 100% murojaatlar avtomatik CRM’ga tushadi', score: 10 },
+          { label: 'Qisman CRM yoki Excel’da yuritiladi', score: 5 },
+          { label: 'Yo‘q, chatlar va daftarda qolib ketadi', score: 0 }
+        ]
+      },
+      {
+        id: 'q3',
+        pillar: 'Sotuv Jarayoni',
+        text: 'Sotuvchilarda yozma sotuv skripti va «qimmat», «o‘ylab ko‘raman» e’tirozlariga tayyor javoblar bormi?',
+        tip: 'Skriptsiz sotuvda har bir xodim o‘z kayfiyatiga qarab sotadi. 5 ta asosiy e’tiroz bo‘yicha yozma javoblar kitobchasini tuzing.',
+        options: [
+          { label: 'Ha, skript bor va amalda qo‘llanilishi tekshiriladi', score: 10 },
+          { label: 'Yozilgan, lekin hamma o‘z bilganicha gapiradi', score: 5 },
+          { label: 'Yo‘q, har kim o‘z tajribasiga qarab sotadi', score: 0 }
+        ]
+      },
+      {
+        id: 'q4',
+        pillar: 'Sotuv Jarayoni',
+        text: '«O‘ylab ko‘raman» degan mijozlar bilan qayta bog‘lanish (follow-up) tizimi bormi?',
+        tip: 'Sotuvlarning katta qismi 2–5-aloqada yopiladi. CRM’da har bir «o‘ylab ko‘raman» mijoziga aniq sana bilan vazifa qo‘yishni majburiy qiling.',
+        options: [
+          { label: 'Ha, jadval asosida 3–5 marta qayta aloqa qilinadi', score: 10 },
+          { label: 'Ba’zan sotuvchi eslab qolsa yozadi', score: 4 },
+          { label: 'Yo‘q, mijoz o‘zi qaytmasa unutib qo‘yiladi', score: 0 }
+        ]
+      },
+      {
+        id: 'q5',
+        pillar: 'Sotuv Jarayoni',
+        text: 'Suhbat boshida avval mijozning ehtiyoji aniqlanadimi yoki darhol narx aytiladimi?',
+        tip: 'Qiymat ko‘rsatilmasdan aytilgan narx mijozga doim qimmat tuyuladi. Narxdan oldin kamida 3 ta diagnostik savol berish qoidasini kiriting.',
+        options: [
+          { label: 'Avval savollar bilan ehtiyoj aniqlanadi, keyin taklif', score: 10 },
+          { label: 'Ba’zan savol beriladi, ko‘pincha narx aytiladi', score: 5 },
+          { label: 'Darhol narx yoki katalog tashlab beriladi', score: 0 }
+        ]
+      },
+      {
+        id: 'q6',
+        pillar: 'CRM va Nazorat',
+        text: 'Bugun nechta lid keldi, nechta suhbat bo‘ldi va sotuv konversiyasi necha foiz ekanini aniq bilasizmi?',
+        tip: 'O‘lchanmagan narsani boshqarib bo‘lmaydi. Har kuni kechqurun 5 ta asosiy raqam (lid, suhbat, taklif, sotuv, summa) hisobotini yo‘lga qo‘ying.',
+        options: [
+          { label: 'Ha, har kuni aniq raqamlar va konversiya ko‘rinadi', score: 10 },
+          { label: 'Faqat oy oxirida umumiy kassa summasi hisoblanadi', score: 4 },
+          { label: 'Yo‘q, ko‘rsatkichlarni taxminan bilaman', score: 0 }
+        ]
+      },
+      {
+        id: 'q7',
+        pillar: 'CRM va Nazorat',
+        text: 'Sotuvchilarning qo‘ng‘iroqlari va yozishmalari muntazam eshitib/o‘qib tahlil qilinadimi?',
+        tip: 'Haftada atigi 10 ta qo‘ng‘iroqni tahlil qilish sotuvdagi eng katta xatolarni darhol ochib beradi.',
+        options: [
+          { label: 'Ha, haftasiga kamida 1–2 marta tahlil qilinadi', score: 10 },
+          { label: 'Faqat mijoz shikoyat qilganda tekshiriladi', score: 4 },
+          { label: 'Hech qachon tekshirilmaydi', score: 0 }
+        ]
+      },
+      {
+        id: 'q8',
+        pillar: 'CRM va Nazorat',
+        text: 'Avval xarid qilgan eski mijozlar bazasi bilan qayta sotuv (repeat sales) ishlari qilinadimi?',
+        tip: 'Eski mijozga qayta sotish yangi mijoz jalb qilishdan ancha arzon. Bazani segmentlab, oylik qayta aloqa rejasini tuzing.',
+        options: [
+          { label: 'Ha, alohida reja va muntazam takliflar bor', score: 10 },
+          { label: 'Faqat bayramlarda tabrik yuboriladi', score: 4 },
+          { label: 'Yo‘q, faqat yangi mijoz qidiramiz', score: 0 }
+        ]
+      },
+      {
+        id: 'q9',
+        pillar: 'Jamoa va KPI',
+        text: 'Sotuvchilarning maoshi aniq sotuv rejasi va KPI ko‘rsatkichlariga bog‘langanmi?',
+        tip: 'Faqat oklad xodimni passiv qiladi, nazoratsiz foiz esa «yulduzlik»ka olib keladi. Oklad + KPI + reja bonusi formulasiga o‘ting.',
+        options: [
+          { label: 'Ha, aniq reja, KPI va bosqichli bonus tizimi bor', score: 10 },
+          { label: 'Faqat foiz yoki faqat oklad to‘lanadi', score: 5 },
+          { label: 'Aniq hisob-kitob formulasi yo‘q', score: 0 }
+        ]
+      },
+      {
+        id: 'q10',
+        pillar: 'Jamoa va KPI',
+        text: 'Agar siz 2 haftaga ishdan chiqsangiz, sotuv bo‘limi o‘z maromida ishlay oladimi?',
+        tip: 'Sotuv faqat egasiga bog‘liq bo‘lsa, bu tizim emas — bandlik. Reglamentlar, kunlik hisobot va mas’ul rahbar (ROP) rolini ajrating.',
+        options: [
+          { label: 'Ha, tizim va nazorat mensiz ham ishlaydi', score: 10 },
+          { label: 'Ishlaydi, lekin sotuv 30–50% ga tushib ketadi', score: 4 },
+          { label: 'Mensiz sotuv deyarli to‘xtab qoladi', score: 0 }
+        ]
+      }
+    ];
+
+    const STORAGE_LEADS_KEY = 'tb_audit_leads_v1';
+    const STORAGE_CFG_KEY = 'tb_audit_cfg_v1';
+
+    const DEMO_LEADS = [
+      {
+        id: 'demo-1',
+        ref: 'alisher_mebel',
+        name: 'Alisher (Namuna)',
+        contact: '@alisher_mebel',
+        niche: 'Qurilish / Mebel',
+        team: '4–10 nafar',
+        status: 'completed',
+        score: 48,
+        answers: { q1: 6, q2: 5, q3: 5, q4: 4, q5: 5, q6: 4, q7: 4, q8: 4, q9: 5, q10: 6 },
+        updatedAt: 'Bugun, 12:15',
+        isDemo: true
+      },
+      {
+        id: 'demo-2',
+        ref: 'madina_edu',
+        name: 'Madina (Namuna)',
+        contact: '@madina_edu',
+        niche: 'O‘quv markaz / Ta’lim',
+        team: '1–3 nafar',
+        status: 'opened',
+        score: null,
+        answers: { q1: 6, q2: 0 },
+        updatedAt: 'Bugun, 13:05',
+        isDemo: true
+      },
+      {
+        id: 'demo-3',
+        ref: 'sardor_klinika',
+        name: '@sardor_klinika (Namuna)',
+        contact: '@sardor_klinika',
+        niche: 'Klinika / Tibbiyot',
+        team: '—',
+        status: 'sent',
+        score: null,
+        answers: {},
+        updatedAt: 'Bugun, 13:40',
+        isDemo: true
+      }
+    ];
+
+    let state = {
+      activeTab: 'audit',
+      filter: 'all',
+      leads: [],
+      config: { ...LIVE_CONFIG },
+      currentSessionId: null,
+      activeRef: null,
+      stepIndex: 0,
+      answers: {},
+      lastGeneratedLead: null,
+      chartInstance: null
+    };
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Storage unavailable in restricted context
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Nusxalandi!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Nusxalandi!');
+      } catch (e) {
+        showToast('Nusxalab bo‘lmadi');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function nowLabel() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `Bugun, ${hh}:${mm}`;
+    }
+
+    function slugifyRef(text) {
+      return text.trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || ('lid_' + Date.now().toString().slice(-4));
+    }
+
+    function getEffectiveConfig() {
+      return {
+        baseUrl: state.config.baseUrl || LIVE_CONFIG.baseUrl || '',
+        telegramToken: state.config.telegramToken || LIVE_CONFIG.telegramToken || '',
+        telegramChatId: state.config.telegramChatId || LIVE_CONFIG.telegramChatId || '',
+        webhookUrl: state.config.webhookUrl || LIVE_CONFIG.webhookUrl || ''
+      };
+    }
+
+    function buildTrackingUrl(refSlug) {
+      const cfg = getEffectiveConfig();
+      const base = cfg.baseUrl ? cfg.baseUrl.replace(/\?.*$/, '') : 'https://sizning-saytingiz.uz/audit/';
+      return `${base}?ref=${encodeURIComponent(refSlug)}`;
+    }
+
+    function isLikelyBot() {
+      const ua = (navigator.userAgent || '').toLowerCase();
+      if (navigator.webdriver) return true;
+      return /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|facebot|telegrambot|whatsapp|twitterbot|linkedinbot|preview|headless|lighthouse|wget|curl|python/i.test(ua);
+    }
+
+    function getVisitorContext() {
+      const ua = navigator.userAgent || '';
+      let device = 'Kompyuter';
+      if (/iPhone|iPad|iPod/i.test(ua)) device = 'iPhone / iPad';
+      else if (/Android/i.test(ua)) device = 'Android telefon';
+
+      let app = 'Brauzer';
+      if (/Instagram/i.test(ua)) app = 'Instagram ilovasi';
+      else if (/Telegram/i.test(ua)) app = 'Telegram ilovasi';
+      else if (/FBAN|FBAV/i.test(ua)) app = 'Facebook ilovasi';
+      else if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) app = 'Chrome';
+      else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) app = 'Safari';
+
+      let source = 'To‘g‘ridan-to‘g‘ri';
+      if (document.referrer) {
+        try {
+          const host = new URL(document.referrer).hostname.replace(/^www\./, '');
+          if (host.includes('instagram')) source = 'Instagram';
+          else if (host.includes('t.me') || host.includes('telegram')) source = 'Telegram';
+          else if (host.includes('google')) source = 'Google';
+          else source = host;
+        } catch (e) {
+          source = document.referrer.slice(0, 40);
+        }
+      } else if (/Instagram/i.test(ua)) {
+        source = 'Instagram (ichki brauzer)';
+      } else if (/Telegram/i.test(ua)) {
+        source = 'Telegram (ichki brauzer)';
+      }
+
+      let tz = '—';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '—'; } catch (e) {}
+      const lang = (navigator.language || '—').toUpperCase();
+      const screenInfo = `${window.screen.width}x${window.screen.height}`;
+      return { device, app, source, tz, lang, screenInfo };
+    }
+
+    async function sendRemoteEvent(eventType, lead) {
+      if (isLikelyBot()) return;
+      const cfg = getEffectiveConfig();
+      const ctx = getVisitorContext();
+      const textLines = [
+        eventType === 'completed'
+          ? `✅ AUDIT YAKUNLANDI — ${lead.score}/100 ball`
+          : eventType === 'started'
+            ? `🟡 AUDITNI BOSHLADI`
+            : `👀 HAQIQIY ODAM KIRDI`,
+        `👤 Mijoz: ${lead.name}`,
+        `📱 Aloqa: ${lead.contact || lead.ref}`,
+        `🏢 Soha: ${lead.niche || '—'} (${lead.team || '—'})`,
+        `🔗 Teg: #${lead.ref || 'umumiy'}`,
+        `📍 Qayerdan: ${ctx.source}`,
+        `📲 Qurilma: ${ctx.device} • ${ctx.app} (${ctx.screenInfo})`,
+        `🌐 Hudud/Til: ${ctx.tz} (${ctx.lang})`
+      ];
+      if (eventType === 'completed') {
+        const weak = getWeakestQuestions(lead.answers).map((w, i) => `${i + 1}. ${w.pillar}: ${w.score}/10`).join('\n');
+        textLines.push(`⚠️ Eng zaif nuqtalar:\n${weak}`);
+      }
+      const message = textLines.join('\n');
+
+      if (cfg.telegramToken && cfg.telegramChatId) {
+        try {
+          await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.telegramToken)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: cfg.telegramChatId, text: message })
+          });
+        } catch (e) {
+          // Silently ignore if offline/blocked
+        }
+      }
+
+      if (cfg.webhookUrl && cfg.webhookUrl.startsWith('https://')) {
+        try {
+          await fetch(cfg.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: eventType, lead, timestamp: new Date().toISOString() })
+          });
+        } catch (e) {
+          // Silently ignore if offline/blocked
+        }
+      }
+    }
+
+    function saveLeads() {
+      safeSetStorage(STORAGE_LEADS_KEY, state.leads);
+      renderAdmin();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['audit', 'admin', 'setup'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'admin') renderAdmin();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function activateRefSession(refSlug, displayName) {
+      state.activeRef = refSlug;
+      document.getElementById('ref-banner').classList.remove('hidden');
+      document.getElementById('ref-banner-name').textContent = displayName || `@${refSlug}`;
+
+      let existing = state.leads.find(l => l.ref === refSlug);
+      if (!existing) {
+        existing = {
+          id: 'lead-' + Date.now(),
+          ref: refSlug,
+          name: displayName || `@${refSlug}`,
+          contact: `@${refSlug}`,
+          niche: 'Aniqlanmoqda',
+          team: '—',
+          status: 'opened',
+          score: null,
+          answers: {},
+          updatedAt: nowLabel(),
+          isDemo: false
+        };
+        state.leads.unshift(existing);
+      } else if (existing.status === 'sent') {
+        existing.status = 'opened';
+        existing.updatedAt = nowLabel();
+      }
+      state.currentSessionId = existing.id;
+      document.getElementById('lead-contact').value = existing.contact || `@${refSlug}`;
+      saveLeads();
+      scheduleHumanOpenPing(existing);
+    }
+
+    function scheduleHumanOpenPing(leadObj) {
+      if (isLikelyBot()) return;
+      const dedupKey = 'tb_human_ping_' + (leadObj.ref || 'umumiy');
+      try {
+        if (sessionStorage.getItem(dedupKey)) return;
+      } catch (e) {}
+
+      let fired = false;
+      function fireOnce() {
+        if (fired) return;
+        fired = true;
+        ['pointerdown', 'touchstart', 'scroll', 'keydown', 'focusin'].forEach(ev => {
+          window.removeEventListener(ev, fireOnce);
+        });
+        try { sessionStorage.setItem(dedupKey, '1'); } catch (e) {}
+        sendRemoteEvent('opened', leadObj);
+      }
+
+      ['pointerdown', 'touchstart', 'scroll', 'keydown', 'focusin'].forEach(ev => {
+        window.addEventListener(ev, fireOnce, { passive: true });
+      });
+    }
+
+    // ==================== AUDIT WIZARD ====================
+    function showAuditStage(stage) {
+      ['audit-intro', 'audit-quiz', 'audit-result'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== stage);
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.stepIndex];
+      document.getElementById('quiz-pillar').textContent = q.pillar;
+      document.getElementById('quiz-counter').textContent = `${state.stepIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('quiz-progress').style.width = `${((state.stepIndex + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('quiz-question').textContent = `${state.stepIndex + 1}. ${q.text}`;
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+      const currentAnswer = state.answers[q.id];
+
+      q.options.forEach((opt, idx) => {
+        const isSelected = currentAnswer === opt.score && state.answers[`${q.id}_idx`] === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-btn w-full text-left p-4 rounded-2xl border border-white/15 bg-[#061412] flex items-center justify-between gap-3 ${isSelected ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="text-sm sm:text-base text-slate-100 font-medium leading-snug">${opt.label}</span>
+          <span class="w-5 h-5 rounded-full border ${isSelected ? 'border-lime-400 bg-lime-400' : 'border-white/30'} shrink-0 flex items-center justify-center">
+            ${isSelected ? '<span class="w-2 h-2 rounded-full bg-[#05110f]"></span>' : ''}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          state.answers[q.id] = opt.score;
+          state.answers[`${q.id}_idx`] = idx;
+          syncCurrentLeadProgress();
+          renderQuestion();
+        });
+        optionsEl.appendChild(btn);
+      });
+
+      document.getElementById('quiz-prev').disabled = state.stepIndex === 0;
+      document.getElementById('quiz-prev').classList.toggle('opacity-40', state.stepIndex === 0);
+      document.getElementById('quiz-next').disabled = state.answers[q.id] === undefined;
+      document.getElementById('quiz-next-label').textContent =
+        state.stepIndex === QUESTIONS.length - 1 ? 'Natijani ko‘rish' : 'Keyingisi';
+    }
+
+    function syncCurrentLeadProgress() {
+      const lead = state.leads.find(l => l.id === state.currentSessionId);
+      if (!lead) return;
+      const cleanAnswers = {};
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) cleanAnswers[q.id] = state.answers[q.id];
+      });
+      lead.answers = cleanAnswers;
+      lead.updatedAt = nowLabel();
+      saveLeads();
+    }
+
+    function computePillarScores(answers) {
+      const map = {};
+      QUESTIONS.forEach(q => {
+        if (!map[q.pillar]) map[q.pillar] = { earned: 0, max: 0 };
+        map[q.pillar].earned += (answers[q.id] ?? 0);
+        map[q.pillar].max += 10;
+      });
+      return Object.entries(map).map(([name, v]) => ({
+        name,
+        pct: v.max > 0 ? Math.round((v.earned / v.max) * 100) : 0,
+        earned: v.earned,
+        max: v.max
+      }));
+    }
+
+    function getWeakestQuestions(answers) {
+      return QUESTIONS
+        .map(q => ({ ...q, score: answers[q.id] ?? 0 }))
+        .sort((a, b) => a.score - b.score)
+        .slice(0, 3);
+    }
+
+    function finishAudit() {
+      const totalScore = QUESTIONS.reduce((sum, q) => sum + (state.answers[q.id] ?? 0), 0);
+      const lead = state.leads.find(l => l.id === state.currentSessionId);
+      if (lead) {
+        lead.status = 'completed';
+        lead.score = totalScore;
+        lead.updatedAt = nowLabel();
+        saveLeads();
+        sendRemoteEvent('completed', lead);
+      }
+
+      renderResult(totalScore, state.answers, lead);
+      showAuditStage('audit-result');
+    }
+
+    function renderResult(totalScore, answers, lead) {
+      document.getElementById('res-score').textContent = totalScore;
+      const badge = document.getElementById('res-tier-badge');
+      const headline = document.getElementById('res-headline');
+      const sub = document.getElementById('res-sub');
+
+      if (totalScore >= 80) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 bg-lime-400/20 text-lime-300';
+        badge.textContent = 'Kuchli tizim (80–100 ball)';
+        headline.textContent = 'Sotuv bo‘limingiz tizimli ishlayapti';
+        sub.textContent = 'Endi asosiy vazifa — konversiyani 10–20% ga oshirish va kengaytirish (masshtablash).';
+      } else if (totalScore >= 50) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 bg-amber-400/20 text-amber-300';
+        badge.textContent = 'O‘rtacha daraja (50–79 ball)';
+        headline.textContent = 'Sotuv bor, lekin 30–40% pul yo‘qotilyapti';
+        sub.textContent = 'Asosiy nuqtalar qo‘lda va nazoratsiz qolgani uchun tayyor mijozlar chiqib ketyapti.';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 bg-rose-500/20 text-rose-300';
+        badge.textContent = 'Xavfli hudud (0–49 ball)';
+        headline.textContent = 'Sotuv tizimi zudlik bilan tartibga solinishi kerak';
+        sub.textContent = 'Hozir reklama byudjetini oshirish foyda bermaydi — avval ichki voronka va nazoratni yopish shart.';
+      }
+
+      const pillars = computePillarScores(answers);
+      const listEl = document.getElementById('res-pillars-list');
+      listEl.innerHTML = pillars.map(p => `
+        <div class="p-3.5 rounded-2xl bg-[#061412] border border-white/10">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span class="text-slate-200">${p.name}</span>
+            <span class="${p.pct >= 70 ? 'text-lime-400' : p.pct >= 45 ? 'text-amber-400' : 'text-rose-400'}">${p.pct}% (${p.earned}/${p.max})</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full ${p.pct >= 70 ? 'bg-lime-400' : p.pct >= 45 ? 'bg-amber-400' : 'bg-rose-400'}" style="width: ${p.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const weak = getWeakestQuestions(answers);
+      document.getElementById('res-weak-list').innerHTML = weak.map((w, i) => `
+        <div class="p-4 rounded-2xl bg-[#061412] border border-amber-400/20">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-amber-300">${i + 1}-zaif nuqta • ${w.pillar}</span>
+            <span class="text-xs font-extrabold text-rose-400">${w.score} / 10 ball</span>
+          </div>
+          <div class="text-sm font-semibold text-white">${w.text}</div>
+          <p class="text-xs text-slate-300 mt-1.5 leading-relaxed"><strong class="text-lime-300">Tavsiya:</strong> ${w.tip}</p>
+        </div>
+      `).join('');
+
+      // Radar chart
+      const ctx = document.getElementById('result-radar-chart').getContext('2d');
+      if (state.chartInstance) state.chartInstance.destroy();
+      state.chartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: pillars.map(p => p.name),
+          datasets: [{
+            label: 'Sizning natijangiz (%)',
+            data: pillars.map(p => p.pct),
+            backgroundColor: 'rgba(163, 230, 53, 0.22)',
+            borderColor: '#a3e635',
+            borderWidth: 2,
+            pointBackgroundColor: '#a3e635',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, display: false },
+              grid: { color: 'rgba(255,255,255,0.1)' },
+              angleLines: { color: 'rgba(255,255,255,0.1)' },
+              pointLabels: { color: '#cbd5e1', font: { size: 11, weight: '600' } }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      document.getElementById('res-copy-btn').onclick = () => {
+        const summary = [
+          `Sotuv bo‘limi auditi natijam: ${totalScore}/100 ball`,
+          `Ism: ${lead ? lead.name : '—'} | Soha: ${lead ? lead.niche : '—'}`,
+          ...pillars.map(p => `• ${p.name}: ${p.pct}%`),
+          `Eng zaif nuqta: ${weak[0].pillar} (${weak[0].score}/10)`,
+          `15 daqiqalik bepul tahlilga yozilmoqchiman.`
+        ].join('\n');
+        copyText(summary);
+      };
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function statusBadge(status, answerCount) {
+      if (status === 'completed') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-400/15 text-lime-300">Yakunladi</span>`;
+      }
+      if (status === 'opened') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300">Kirdi (${answerCount}/10)</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-300">Hali kirmadi</span>`;
+    }
+
+    function renderAdmin() {
+      const total = state.leads.length;
+      const completed = state.leads.filter(l => l.status === 'completed');
+      const dropped = state.leads.filter(l => l.status === 'opened');
+      const avg = completed.length > 0
+        ? Math.round(completed.reduce((s, l) => s + (l.score || 0), 0) / completed.length)
+        : 0;
+      const conv = total > 0 ? Math.round((completed.length / total) * 100) : 0;
+
+      document.getElementById('admin-badge').textContent = total;
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-completed').textContent = completed.length;
+      document.getElementById('kpi-conv').textContent = `Konversiya: ${conv}%`;
+      document.getElementById('kpi-dropped').textContent = dropped.length;
+      document.getElementById('kpi-avg').textContent = `${avg}`;
+
+      const filtered = state.filter === 'all'
+        ? state.leads
+        : state.leads.filter(l => l.status === state.filter);
+
+      const tbody = document.getElementById('leads-tbody');
+      const emptyEl = document.getElementById('leads-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(lead => {
+        const ansCount = Object.keys(lead.answers || {}).length;
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3.5 pr-3">
+              <div class="font-bold text-white">${lead.name}</div>
+              <div class="text-xs text-slate-400">${lead.contact || '@' + lead.ref}</div>
+            </td>
+            <td class="py-3.5 px-3">${statusBadge(lead.status, ansCount)}</td>
+            <td class="py-3.5 px-3 text-xs text-slate-300">${lead.niche || '—'}</td>
+            <td class="py-3.5 px-3 font-extrabold ${lead.score === null ? 'text-slate-500' : lead.score >= 70 ? 'text-lime-400' : lead.score >= 50 ? 'text-amber-400' : 'text-rose-400'}">
+              ${lead.score === null ? '—' : lead.score + '/100'}
+            </td>
+            <td class="py-3.5 px-3 text-xs text-slate-400 whitespace-nowrap">${lead.updatedAt}</td>
+            <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+              <button data-action="view" data-id="${lead.id}" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-lime-400/20 text-xs font-semibold text-lime-300 transition">
+                Ko‘rish
+              </button>
+              <button data-action="link" data-id="${lead.id}" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-xs font-semibold text-slate-200 transition">
+                Havola
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openLeadModal(leadId) {
+      const lead = state.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      document.getElementById('modal-title').textContent = `${lead.name} — ${lead.score !== null ? lead.score + '/100 ball' : 'Tugallanmagan'}`;
+      document.getElementById('modal-meta').textContent = `${lead.contact || ''} • ${lead.niche || '—'} • ${lead.team || '—'} • ${lead.updatedAt}`;
+
+      const body = document.getElementById('modal-body');
+      const ansKeys = Object.keys(lead.answers || {});
+      if (ansKeys.length === 0) {
+        body.innerHTML = `<div class="p-4 rounded-2xl bg-[#061412] border border-white/10 text-slate-300 text-xs">Bu lid hali savollarga javob bermagan. Unga Direct’da qisqa eslatma yuborishingiz mumkin.</div>`;
+      } else {
+        body.innerHTML = QUESTIONS.map((q, idx) => {
+          const val = lead.answers[q.id];
+          const answered = val !== undefined;
+          return `
+            <div class="p-3 rounded-xl bg-[#061412] border border-white/10 flex items-start justify-between gap-3">
+              <div>
+                <div class="text-[11px] text-lime-300 font-semibold">${q.pillar}</div>
+                <div class="text-xs text-slate-200 mt-0.5">${idx + 1}. ${q.text}</div>
+              </div>
+              <span class="text-xs font-extrabold shrink-0 ${!answered ? 'text-slate-500' : val >= 8 ? 'text-lime-400' : val >= 4 ? 'text-amber-400' : 'text-rose-400'}">
+                ${answered ? val + '/10' : '—'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('detail-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function exportCsv() {
+      const headers = ['Ism', 'Aloqa', 'Teg', 'Holat', 'Soha', 'Jamoa', 'Ball', 'Vaqt'];
+      const rows = state.leads.map(l => [
+        l.name, l.contact || '', l.ref || '', l.status, l.niche || '', l.team || '', l.score ?? '', l.updatedAt
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tizimli-biznes-audit-lidlar.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV fayl yuklab olindi!');
+    }
+
+    // ==================== INIT & EVENT LISTENERS ====================
+    function init() {
+      state.leads = safeGetStorage(STORAGE_LEADS_KEY, DEMO_LEADS);
+      state.config = { ...LIVE_CONFIG, ...safeGetStorage(STORAGE_CFG_KEY, {}) };
+
+      document.getElementById('cfg-base-url').value = state.config.baseUrl || '';
+      document.getElementById('cfg-tg-token').value = state.config.telegramToken || '';
+      document.getElementById('cfg-tg-chat').value = state.config.telegramChatId || '';
+      document.getElementById('cfg-webhook-url').value = state.config.webhookUrl || '';
+
+      // Nav tabs
+      document.getElementById('nav-audit').addEventListener('click', () => switchTab('audit'));
+      document.getElementById('nav-admin').addEventListener('click', () => switchTab('admin'));
+      document.getElementById('nav-setup').addEventListener('click', () => switchTab('setup'));
+
+      // Ref banner clear
+      document.getElementById('ref-banner-clear').addEventListener('click', () => {
+        state.activeRef = null;
+        state.currentSessionId = null;
+        document.getElementById('ref-banner').classList.add('hidden');
+        document.getElementById('lead-start-form').reset();
+      });
+
+      // Start audit form
+      document.getElementById('lead-start-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('lead-name').value.trim();
+        const contact = document.getElementById('lead-contact').value.trim();
+        const niche = document.getElementById('lead-niche').value;
+        const team = document.getElementById('lead-team').value;
+
+        let lead = state.currentSessionId ? state.leads.find(l => l.id === state.currentSessionId) : null;
+        if (!lead) {
+          lead = {
+            id: 'lead-' + Date.now(),
+            ref: state.activeRef || slugifyRef(contact || name),
+            name,
+            contact,
+            niche,
+            team,
+            status: 'opened',
+            score: null,
+            answers: {},
+            updatedAt: nowLabel(),
+            isDemo: false
+          };
+          state.leads.unshift(lead);
+          state.currentSessionId = lead.id;
+        } else {
+          lead.name = name;
+          lead.contact = contact;
+          lead.niche = niche;
+          lead.team = team;
+          lead.status = 'opened';
+          lead.updatedAt = nowLabel();
+        }
+
+        state.stepIndex = 0;
+        state.answers = {};
+        saveLeads();
+        sendRemoteEvent('started', lead);
+        renderQuestion();
+        showAuditStage('audit-quiz');
+      });
+
+      // Wizard controls
+      document.getElementById('quiz-prev').addEventListener('click', () => {
+        if (state.stepIndex > 0) {
+          state.stepIndex--;
+          renderQuestion();
+        }
+      });
+
+      document.getElementById('quiz-next').addEventListener('click', () => {
+        if (state.stepIndex < QUESTIONS.length - 1) {
+          state.stepIndex++;
+          renderQuestion();
+        } else {
+          finishAudit();
+        }
+      });
+
+      document.getElementById('res-restart-btn').addEventListener('click', () => {
+        state.currentSessionId = null;
+        state.stepIndex = 0;
+        state.answers = {};
+        document.getElementById('lead-start-form').reset();
+        showAuditStage('audit-intro');
+      });
+
+      // Create tracking link
+      document.getElementById('create-link-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = document.getElementById('new-lead-label').value.trim();
+        if (!raw) return;
+        const refSlug = slugifyRef(raw);
+        const lead = {
+          id: 'lead-' + Date.now(),
+          ref: refSlug,
+          name: raw,
+          contact: raw.startsWith('@') ? raw : '@' + refSlug,
+          niche: 'Hali kiritilmagan',
+          team: '—',
+          status: 'sent',
+          score: null,
+          answers: {},
+          updatedAt: nowLabel(),
+          isDemo: false
+        };
+        state.leads.unshift(lead);
+        state.lastGeneratedLead = lead;
+        saveLeads();
+
+        const url = buildTrackingUrl(refSlug);
+        document.getElementById('gen-lead-name').textContent = raw;
+        document.getElementById('gen-link-url').textContent = url;
+        document.getElementById('generated-link-box').classList.remove('hidden');
+        document.getElementById('new-lead-label').value = '';
+        showToast('Shaxsiy kuzatuv havolasi yaratildi!');
+      });
+
+      document.getElementById('copy-dm-btn').addEventListener('click', () => {
+        if (!state.lastGeneratedLead) return;
+        const url = buildTrackingUrl(state.lastGeneratedLead.ref);
+        const dm = `Assalomu alaykum! «Audit» bo‘yicha yozayapman.\n\nSotuv bo‘limingizni 3 daqiqada mustaqil tekshirib, qayerda pul yo‘qotayotganingizni ko‘rish uchun shaxsiy havolangiz:\n${url}\n\nTugatishingiz bilan natijangiz menga ham ko‘rinadi — eng zaif 3 ta nuqtangiz bo‘yicha qisqa tahlil yuboraman.`;
+        copyText(dm);
+      });
+
+      document.getElementById('simulate-open-btn').addEventListener('click', () => {
+        if (!state.lastGeneratedLead) return;
+        activateRefSession(state.lastGeneratedLead.ref, state.lastGeneratedLead.name);
+        switchTab('audit');
+        showAuditStage('audit-intro');
+        showToast('Mijoz havolani ochgani qayd etildi!');
+      });
+
+      // Status filters
+      document.getElementById('status-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === state.filter;
+          b.className = active
+            ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-lime-400 text-[#05110f]'
+            : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10';
+        });
+        renderAdmin();
+      });
+
+      // Table row actions
+      document.getElementById('leads-tbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const lead = state.leads.find(l => l.id === btn.dataset.id);
+        if (!lead) return;
+        if (btn.dataset.action === 'view') {
+          openLeadModal(lead.id);
+        } else if (btn.dataset.action === 'link') {
+          copyText(buildTrackingUrl(lead.ref));
+        }
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', exportCsv);
+      document.getElementById('clear-demo-btn').addEventListener('click', () => {
+        state.leads = state.leads.filter(l => !l.isDemo);
+        saveLeads();
+        showToast('Namuna qatorlar o‘chirildi');
+      });
+
+      // Modal close
+      document.getElementById('modal-close').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+      });
+      document.getElementById('detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.add('hidden');
+      });
+
+      // Webhook config form
+      document.getElementById('webhook-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.config = {
+          baseUrl: document.getElementById('cfg-base-url').value.trim(),
+          telegramToken: document.getElementById('cfg-tg-token').value.trim(),
+          telegramChatId: document.getElementById('cfg-tg-chat').value.trim(),
+          webhookUrl: document.getElementById('cfg-webhook-url').value.trim()
+        };
+        safeSetStorage(STORAGE_CFG_KEY, state.config);
+        document.getElementById('cfg-status').textContent = 'Saqlandi! Endi barcha havola va xabarnomalar shu sozlamadan foydalanadi.';
+        showToast('Sozlamalar saqlandi!');
+      });
+
+      // Unlock Admin nav via ?admin=1 or 3 quick taps on TB logo
+      function unlockAdminNav(openAdminTab) {
+        document.getElementById('main-nav').classList.remove('hidden');
+        if (openAdminTab) switchTab('admin');
+      }
+      let logoTaps = 0;
+      let logoTimer = null;
+      document.getElementById('brand-logo').addEventListener('click', () => {
+        logoTaps++;
+        clearTimeout(logoTimer);
+        if (logoTaps >= 3) {
+          logoTaps = 0;
+          unlockAdminNav(true);
+          showToast('Admin panel ochildi');
+        } else {
+          logoTimer = setTimeout(() => { logoTaps = 0; }, 1200);
+        }
+      });
+
+      // Check URL ?ref=... and ?admin=1 on load
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1') {
+          unlockAdminNav(true);
+        }
+        const refParam = params.get('ref');
+        if (refParam) {
+          activateRefSession(slugifyRef(refParam), refParam);
+        } else if (params.get('admin') !== '1') {
+          // Notify Telegram only after real human interaction (filters out preview bots)
+          scheduleHumanOpenPing({
+            name: 'Yangi tashrifchi (tegsiz)',
+            contact: 'Hali kiritmadi',
+            niche: '—',
+            team: '—',
+            ref: 'umumiy'
+          });
+        }
+      } catch (e) {
+        // Ignore
+      }
+
+      renderAdmin();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
